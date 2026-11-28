@@ -4,6 +4,19 @@ CloudDock is a beginner-friendly Flask application for learning Amazon S3 with r
 
 AWS credentials are read by the AWS SDK's standard credential provider chain. They are never embedded in the frontend or displayed by the application. AWS operations require an AWS account, working credentials, network access, and suitable IAM permissions.
 
+## Contents
+
+- [Features](#features)
+- [Architecture](#architecture)
+- [Requirements](#requirements)
+- [AWS setup](#aws-setup)
+- [Install and run on Windows](#install-and-run-on-windows)
+- [Using the application](#using-the-application)
+- [Temporary Cloudflare tunnel](#optional-temporary-cloudflare-quick-tunnel)
+- [Deploy the static portfolio](#deploy-the-static-portfolio-to-s3)
+- [Troubleshooting](#troubleshooting)
+- [Cost and security warnings](#cost-and-security-warnings)
+
 ## Features
 
 - Live bucket, object, region, and storage information from Amazon S3; unavailable data is reported as unavailable rather than replaced with sample values.
@@ -19,14 +32,26 @@ AWS credentials are read by the AWS SDK's standard credential provider chain. Th
 
 ```text
 Browser (HTML/CSS/JavaScript)
-        | Flask routes + CSRF protection
+        | Flask routes + CSRF protection + app-password login
         v
 Flask application (app.py) ---- Boto3 ---- AWS credential provider chain
                                                |-- Amazon S3
                                                `-- AWS STS (account identity)
 ```
 
-The browser communicates only with Flask. Boto3 calls S3 using the server-side identity. Object upload streams to S3; files are not written to the local `uploads/` directory. The portfolio in `portfolio/` is separate static HTML/CSS/JavaScript and does not need Flask.
+The browser communicates only with Flask. Boto3 calls S3 using the server-side identity. A required single-password login protects application routes; AWS credentials remain server-side. Object upload streams to S3; files are not written to the local `uploads/` directory. The portfolio in `portfolio/` is separate static HTML/CSS/JavaScript and does not need Flask.
+
+## Project layout
+
+```text
+app.py                  Flask routes and Boto3 S3 operations
+templates/              Dashboard, bucket, object, access, and learning pages
+static/                 Dashboard styles and browser-side JavaScript
+portfolio/              Standalone static portfolio for S3 hosting
+deploy-portfolio.ps1    Windows AWS CLI deployment script
+requirements.txt        Python dependencies
+.env.example            Local configuration template (no AWS keys)
+```
 
 ## Requirements
 
@@ -118,21 +143,24 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edit `.env`. Set a new random Flask signing key (this is not an AWS credential), your AWS region, and optionally an initial bucket:
+Edit `.env`. Set a random Flask session-signing key and a separate strong app password. These are application secrets, not AWS credentials.
 
 ```dotenv
 AWS_REGION=ap-south-1
 FLASK_SECRET_KEY=replace-with-a-random-secret
+APP_PASSWORD=replace-with-a-strong-random-password
 S3_BUCKET_NAME=
+FLASK_COOKIE_SECURE=false
 ```
 
-For example, generate a random signing secret with:
+Generate two different secrets in PowerShell:
 
 ```powershell
 python -c "import secrets; print(secrets.token_hex(32))"
+python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Copy the output into `FLASK_SECRET_KEY`. Keep `.env` private; it is ignored by Git. AWS access keys do not belong in this file.
+Copy the first value to `FLASK_SECRET_KEY` and the second to `APP_PASSWORD`. Keep `.env` private; it is ignored by Git. Do not use the example placeholder values or put AWS access keys in this file. `APP_PASSWORD` is required: without it, the application refuses requests with HTTP 503. Login sessions expire after eight hours.
 
 Start the application:
 
@@ -140,7 +168,36 @@ Start the application:
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The server binds to loopback and runs with Flask debug mode disabled. This application has no user login; do not expose it to an untrusted network.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and enter the `APP_PASSWORD` you configured. The server binds to loopback and runs with Flask debug mode disabled. Keep it local unless you understand and configure the additional protections required for public access.
+
+### Optional: temporary Cloudflare Quick Tunnel
+
+A Quick Tunnel makes the app reachable from the public internet through a temporary `trycloudflare.com` URL. The app password still protects the application, but the login page is public, the URL is not an access-control mechanism, and this single-password login does not provide rate limiting. Do not use this for production or for sensitive AWS data. For ongoing access, use a named Cloudflare Tunnel with Cloudflare Access in front of the app.
+
+1. Configure a unique, high-entropy `APP_PASSWORD` and `FLASK_SECRET_KEY` in `.env`.
+2. Set `FLASK_COOKIE_SECURE=true` in `.env` because visitors connect to Cloudflare over HTTPS. This setting requires HTTPS; local HTTP sign-in will not retain a secure session cookie while it is enabled. Set it back to `false` for local-only HTTP use.
+3. Install Cloudflare's CLI if needed:
+
+   ```powershell
+   winget install --id Cloudflare.cloudflared --exact
+   ```
+
+4. Start the Flask app in one PowerShell window:
+
+   ```powershell
+   .venv\Scripts\activate
+   python app.py
+   ```
+
+5. In a second PowerShell window, start the temporary tunnel:
+
+   ```powershell
+   cloudflared tunnel --no-autoupdate --url http://127.0.0.1:5000
+   ```
+
+6. Open the `https://....trycloudflare.com` URL printed by `cloudflared`, then sign in with `APP_PASSWORD`.
+
+The Quick Tunnel URL changes when restarted, has no uptime guarantee, and stops working when the tunnel process exits. Stop the tunnel with Ctrl+C when finished. Do not publish the tunnel URL or password.
 
 ## Using the application
 
@@ -192,13 +249,16 @@ For direct anonymous website reads, S3 website hosting needs a deliberate public
 }
 ```
 
-AWS will deny public reads while effective Block Public Access settings prohibit them. Do not disable protections casually. For a production HTTPS site, use CloudFront with Origin Access Control and keep the S3 bucket private. S3 website endpoints are HTTP-only and do not support HTTPS.
+AWS will deny public reads while effective Block Public Access settings prohibit them. Do not disable protections casually. For a production HTTPS site, use CloudFront with a private S3 REST origin and Origin Access Control; configure the default root object and any custom error responses in CloudFront. S3 website endpoints are HTTP-only and do not support HTTPS.
 
 ## Troubleshooting
 
 | Message or symptom | What to check |
 |---|---|
 | AWS credentials are not configured | Run `aws configure`, check the selected profile, or configure another supported credential provider. Restart Flask after environment changes. |
+| Application returns HTTP 503 | Set a non-empty `APP_PASSWORD` in `.env` and restart Flask. |
+| Login redirects back to the login page over a tunnel | Set `FLASK_COOKIE_SECURE=true` for the HTTPS tunnel, then restart Flask and sign in again. For local HTTP, set it to `false`. |
+| Quick Tunnel URL is unreachable | Confirm Flask is running on `127.0.0.1:5000`, `cloudflared` is still running, and the URL is the latest one printed by `cloudflared`. Quick Tunnels are temporary and have no uptime guarantee. |
 | Access denied / unable to list buckets | Confirm the identity and region, attach the required least-privilege S3 permissions, and check SCPs, permission boundaries, and bucket policies. |
 | STS account identity unavailable | Grant `sts:GetCallerIdentity` if your environment requires it, and verify credentials. S3 can still work independently if only STS is unavailable. |
 | Bucket name already in use | Bucket names are globally unique within an AWS partition; choose another name. |
@@ -216,4 +276,5 @@ AWS will deny public reads while effective Block Public Access settings prohibit
 - Deleting an object in a versioned bucket usually adds a delete marker; old versions remain and may continue to cost money. Deleting a bucket requires all versions and delete markers to be removed first.
 - Never publish AWS credentials, private files, or a real resume containing sensitive personal information in the static portfolio.
 - Keep Block Public Access enabled unless public publishing is intentional and approved. Consider CloudFront with Origin Access Control for production hosting.
-- The Flask app has an optional single-password gate intended for temporary private demos. Set a high-entropy `APP_PASSWORD` before starting it; login sessions expire after eight hours. Do not expose the app without this gate. A Cloudflare Quick Tunnel provides public reachability, not Cloudflare Access authentication; anyone with the URL can reach the login screen and attempt passwords. For a production deployment use Cloudflare Access, proper rate limiting, a maintained WSGI server, and appropriate operational controls.
+- The app requires a single shared `APP_PASSWORD`, but this is not a full identity or access-management system and has no built-in rate limiting. Anyone who can reach the app can attempt to sign in. For public or production access, use Cloudflare Access or equivalent authentication, rate limiting, a production WSGI server, and appropriate operational controls.
+- The Flask development server is intended for learning and local use; it is not a production server. The Cloudflare Quick Tunnel is also for temporary experiments, not production hosting.

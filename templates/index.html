@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block title %}Overview · CloudDock{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">YOUR AWS STORAGE</p><h1>Overview</h1><p class="page-subtitle">A live view of your S3 resources and storage activity.</p></div>
+  <a class="button button-primary" href="{{ url_for('objects_page') }}"><i class="fa-solid fa-arrow-up-from-bracket"></i>Manage files</a>
+</div>
+{% if dashboard_error %}<div class="notice notice-error"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>Unable to load AWS data</strong><p>{{ dashboard_error }}</p><a href="{{ url_for('configuration_page') }}">Check AWS configuration</a></div></div>{% endif %}
+<div class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon blue"><i class="fa-solid fa-boxes-stacked"></i></span><span class="stat-caption">ALL REGIONS</span></div><div class="stat-value">{% if total_buckets is not none %}{{ total_buckets }}{% else %}Unavailable{% endif %}</div><div class="stat-label">S3 buckets</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon violet"><i class="fa-regular fa-file-lines"></i></span><span class="stat-caption">SELECTED BUCKET</span></div><div class="stat-value">{% if total_objects is not none %}{{ total_objects }}{% elif selected_bucket %}Unable to load{% else %}Select a bucket{% endif %}</div><div class="stat-label">Objects</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon cyan"><i class="fa-solid fa-hard-drive"></i></span><span class="stat-caption">SELECTED BUCKET</span></div><div class="stat-value stat-value-small">{% if total_bytes is not none %}{{ total_bytes|filesizeformat(true) }}{% elif selected_bucket %}Unable to load{% else %}Select a bucket{% endif %}</div><div class="stat-label">Storage used</div></article>
+  <article class="stat-card"><div class="stat-top"><span class="stat-icon amber"><i class="fa-solid fa-location-dot"></i></span><span class="stat-caption">AWS REGION</span></div><div class="stat-value stat-value-small">{% if bucket_region %}{{ bucket_region }}{% elif selected_bucket %}Unable to load{% else %}—{% endif %}</div><div class="stat-label">Selected bucket region</div></article>
+</div>
+<div class="dashboard-grid">
+  <section class="panel chart-panel"><div class="panel-heading"><div><h2>Largest objects</h2><p>Top 10 objects in the selected bucket</p></div><span class="panel-icon"><i class="fa-solid fa-chart-column"></i></span></div>
+    {% if chart_objects %}<div class="chart-wrap"><canvas id="objectChart" aria-label="Storage usage by object"></canvas></div>{% elif total_objects == 0 %}<div class="empty-state compact"><i class="fa-regular fa-folder-open"></i><strong>No objects yet</strong><span>Upload files to see storage usage.</span></div>{% else %}<div class="empty-state compact"><i class="fa-solid fa-chart-simple"></i><strong>Unable to load AWS data</strong><span>Select an accessible bucket and check AWS permissions.</span></div>{% endif %}
+  </section>
+  <section class="panel chart-panel"><div class="panel-heading"><div><h2>File types</h2><p>Object count grouped by extension</p></div><span class="panel-icon"><i class="fa-solid fa-chart-pie"></i></span></div>
+    {% if file_types %}<div class="chart-wrap chart-wrap-doughnut"><canvas id="typesChart" aria-label="File types"></canvas></div>{% elif total_objects == 0 %}<div class="empty-state compact"><i class="fa-regular fa-file"></i><strong>Nothing to categorize</strong><span>File types appear when the bucket has objects.</span></div>{% else %}<div class="empty-state compact"><i class="fa-solid fa-chart-simple"></i><strong>Unable to load AWS data</strong><span>File-type statistics require a successful object listing.</span></div>{% endif %}
+  </section>
+  <section class="panel chart-panel"><div class="panel-heading"><div><h2>Storage classes</h2><p>Distribution of listed objects</p></div><span class="panel-icon"><i class="fa-solid fa-layer-group"></i></span></div>
+    {% if class_counts %}<div class="chart-wrap chart-wrap-doughnut"><canvas id="classesChart" aria-label="Storage class distribution"></canvas></div>{% elif total_objects == 0 %}<div class="empty-state compact"><i class="fa-solid fa-layer-group"></i><strong>No storage classes yet</strong><span>Upload an object to see its storage class.</span></div>{% else %}<div class="empty-state compact"><i class="fa-solid fa-chart-simple"></i><strong>Unable to load AWS data</strong><span>Storage-class statistics require a successful object listing.</span></div>{% endif %}
+  </section>
+  <section class="panel activity-panel"><div class="panel-heading"><div><h2>Recent operations</h2><p>Actions from this browser session</p></div><a class="text-link" href="{{ url_for('objects_page') }}">File manager <i class="fa-solid fa-arrow-right"></i></a></div>
+    {% if recent_operations %}<div class="activity-list">{% for operation in recent_operations %}<div class="activity-item"><span class="activity-mark"><i class="fa-solid fa-check"></i></span><div><strong>{{ operation.action }}</strong><span>{{ operation.detail }}</span></div><time>{{ operation.time }}</time></div>{% endfor %}</div>{% else %}<div class="empty-state compact"><i class="fa-solid fa-clock-rotate-left"></i><strong>No recent operations</strong><span>Successful actions in this session will appear here.</span></div>{% endif %}
+  </section>
+</div>
+<section class="learning-banner"><span class="learning-icon"><i class="fa-solid fa-graduation-cap"></i></span><div><strong>Learn by doing, safely</strong><p>Manage private buckets through the backend. Public access is never enabled automatically.</p></div><a href="{{ url_for('permissions_page') }}" class="text-link">Explore access control <i class="fa-solid fa-arrow-right"></i></a></section>
+{% endblock %}
+{% block scripts %}
+{% if chart_objects or file_types or class_counts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+window.dashboardCharts = {
+  objects: {{ chart_objects|tojson }},
+  fileTypes: {{ file_types|tojson }},
+  storageClasses: {{ class_counts|tojson }}
+};
+</script>
+{% endif %}
+{% endblock %}

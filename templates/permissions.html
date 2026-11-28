@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block title %}Permissions · CloudDock{% endblock %}
+{% block breadcrumb %}Permissions{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ACCESS CONTROL</p><h1>Permissions</h1><p class="page-subtitle">Understand the controls that determine who can access your S3 data.</p></div><span class="safe-badge"><i class="fa-solid fa-lock"></i> Read-only inspection</span></div>
+{% if not selected_bucket %}<div class="notice notice-info"><i class="fa-solid fa-circle-info"></i><div><strong>Select a bucket to inspect configuration</strong><p>Educational material is available below even without AWS credentials.</p><a href="{{ url_for('buckets_page') }}">Select a bucket</a></div></div>{% endif %}
+{% if permission_error %}<div class="notice notice-error"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>Could not inspect all bucket settings</strong><p>{{ permission_error }}</p></div></div>{% endif %}
+<div class="content-grid two-column">
+  <section class="panel"><div class="panel-heading"><div><h2>Selected bucket public access block</h2><p>{% if selected_bucket %}Bucket-level settings returned by S3{% else %}Select a bucket to load settings{% endif %}</p></div><span class="panel-icon"><i class="fa-solid fa-shield-halved"></i></span></div>
+    {% if selected_bucket and public_access is not none %}<div class="access-settings">{% for setting, label in [("BlockPublicAcls", "Block public ACLs"), ("IgnorePublicAcls", "Ignore public ACLs"), ("BlockPublicPolicy", "Block public bucket policies"), ("RestrictPublicBuckets", "Restrict public buckets")] %}<div class="access-row"><span>{{ label }}</span><span class="state-pill {% if public_access.get(setting) %}state-on{% else %}state-off{% endif %}"><i class="fa-solid {% if public_access.get(setting) %}fa-lock{% else %}fa-circle-minus{% endif %}"></i>{{ "Enabled" if public_access.get(setting) else "Not enabled here" }}</span></div>{% endfor %}<p class="form-hint">“Not enabled here” does not guarantee public access. Account-level and organization-level Block Public Access settings may still apply.</p></div>{% elif selected_bucket %}<p class="empty-inline">Bucket-level public access settings could not be retrieved.</p>{% endif %}
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>Bucket policy</h2><p>Policy document is inspected only; this app never edits it.</p></div><span class="panel-icon"><i class="fa-solid fa-file-shield"></i></span></div>
+    {% if selected_bucket and policy %}<pre class="policy-code"><code>{{ policy }}</code></pre>{% elif selected_bucket and not permission_error %}<div class="empty-state compact"><i class="fa-regular fa-file-lines"></i><strong>No bucket policy</strong><span>This bucket has no bucket policy document.</span></div>{% else %}<div class="empty-state compact"><i class="fa-solid fa-shield"></i><strong>Policy unavailable</strong><span>Select a bucket and check your IAM permissions.</span></div>{% endif %}
+  </section>
+</div>
+<section class="panel education-panel"><div class="panel-heading"><div><h2>How AWS access control works</h2><p>Use layered controls and grant only the actions each workload requires.</p></div></div><div class="learning-grid">
+  <article class="learning-card"><span><i class="fa-solid fa-user"></i></span><h3>IAM users</h3><p>Identities for people or legacy workloads. Prefer federated access and temporary credentials where possible.</p></article>
+  <article class="learning-card"><span><i class="fa-solid fa-users"></i></span><h3>IAM groups</h3><p>Organize IAM users and attach shared identity-based policies to manage permissions consistently.</p></article>
+  <article class="learning-card"><span><i class="fa-solid fa-id-badge"></i></span><h3>IAM roles</h3><p>Temporary identities assumed by applications, AWS services, or trusted users without embedding long-lived keys.</p></article>
+  <article class="learning-card"><span><i class="fa-solid fa-file-lines"></i></span><h3>IAM policies</h3><p>JSON permission documents defining allowed or denied actions and the resources those actions apply to.</p></article>
+  <article class="learning-card"><span><i class="fa-solid fa-bucket"></i></span><h3>Bucket policies</h3><p>Resource-based policies attached to a bucket. They can grant cross-account access and must be reviewed carefully.</p></article>
+  <article class="learning-card"><span><i class="fa-solid fa-lock"></i></span><h3>Block Public Access</h3><p>Account, bucket, and organization controls that help prevent public ACL or policy access. Keep them enabled unless you intentionally publish content.</p></article>
+</div></section>
+<div class="notice notice-success"><i class="fa-solid fa-circle-check"></i><div><strong>Least privilege is the default</strong><p>This application uses your backend AWS identity. Public access is not required for uploads or management; temporary presigned URLs provide limited-time object access.</p></div></div>
+{% endblock %}

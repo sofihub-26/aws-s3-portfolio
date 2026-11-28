@@ -1,0 +1,28 @@
+RESUME TEMPLATE - REPLACE BEFORE PUBLISHING
+
+Alex Morgan
+Computer Science Engineering Student
+alex.morgan@example.com
+https://github.com/your-username
+https://www.linkedin.com/in/your-username/
+
+PROFILE
+Computer Science Engineering student learning software development, AWS cloud,
+and practical cybersecurity. Replace this summary with your own experience.
+
+EDUCATION
+Bachelor of Technology in Computer Science Engineering
+Your University | Expected graduation: 20XX
+
+SKILLS
+Python, JavaScript, HTML, CSS, Flask, Boto3, Amazon S3, Git
+
+PROJECT
+Amazon S3 Cloud Storage & Static Website Deployment
+Built a learning project demonstrating S3 bucket and object management,
+permissions, storage classes, and static website hosting.
+
+EXPERIENCE
+Add your internships, volunteering, coursework, and accomplishments here.
+
+IMPORTANT: Replace this placeholder with your own resume before publishing.

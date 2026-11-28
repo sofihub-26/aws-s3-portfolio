@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}CloudDock S3{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark"><i class="fa-solid fa-cloud"></i></span>
+        <span>Cloud<span class="brand-accent">Dock</span><small>S3 LEARNING CONSOLE</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link {% if active_nav == 'overview' %}active{% endif %}" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-pie"></i>Overview</a>
+        <a class="nav-link {% if active_nav == 'buckets' %}active{% endif %}" href="{{ url_for('buckets_page') }}"><i class="fa-solid fa-box-archive"></i>S3 Buckets</a>
+        <a class="nav-link {% if active_nav == 'objects' %}active{% endif %}" href="{{ url_for('objects_page') }}"><i class="fa-regular fa-folder-open"></i>File Manager</a>
+        <a class="nav-link {% if active_nav == 'permissions' %}active{% endif %}" href="{{ url_for('permissions_page') }}"><i class="fa-solid fa-shield-halved"></i>Permissions</a>
+        <a class="nav-link {% if active_nav == 'storage' %}active{% endif %}" href="{{ url_for('storage_classes_page') }}"><i class="fa-solid fa-layer-group"></i>Storage Classes</a>
+        <a class="nav-link {% if active_nav == 'portfolio' or active_nav == 'deployment' %}active{% endif %}" href="{{ url_for('portfolio_deployment_page') }}"><i class="fa-solid fa-rocket"></i>Portfolio Deployment</a>
+      </nav>
+      <div class="sidebar-label sidebar-label-lower">SETTINGS</div>
+      <nav class="side-nav">
+        <a class="nav-link {% if active_nav == 'configuration' %}active{% endif %}" href="{{ url_for('configuration_page') }}"><i class="fa-solid fa-sliders"></i>AWS Configuration</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-indicator"><span class="status-dot"></span><span>Credentials stay on this server</span></div>
+        <div class="sidebar-region"><i class="fa-solid fa-location-dot"></i> {{ aws_region }}</div>
+        {% if authenticated %}<form method="post" action="{{ url_for('logout') }}" class="logout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-link logout-button" type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i>Sign out</button></form>{% endif %}
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" type="button" aria-label="Toggle navigation" aria-expanded="false" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+        <div class="breadcrumb"><span>CloudDock</span><i class="fa-solid fa-chevron-right"></i><strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+        <div class="topbar-right">
+          {% if selected_bucket %}<span class="bucket-pill"><i class="fa-solid fa-database"></i>{{ selected_bucket }}</span>{% else %}<span class="bucket-pill muted"><i class="fa-solid fa-circle-exclamation"></i>No bucket selected</span>{% endif %}
+          <a class="avatar-link" href="{{ url_for('configuration_page') }}" aria-label="AWS configuration"><i class="fa-solid fa-user-gear"></i></a>
+        </div>
+      </header>
+      <section class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="flash flash-{{ category }}"><i class="fa-solid {% if category == 'success' %}fa-circle-check{% else %}fa-triangle-exclamation{% endif %}"></i><span>{{ message }}</span><button type="button" class="flash-close" aria-label="Dismiss notification">&times;</button></div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+      <footer class="app-footer"><span>CloudDock · AWS S3 learning workspace</span><span>Uses your configured AWS credential provider</span></footer>
+    </main>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

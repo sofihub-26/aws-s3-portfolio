@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio of a computer science engineering student learning software development, AWS cloud, and cybersecurity.">
+  <title>Alex Morgan · Computer Science Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#home" aria-label="Alex Morgan home"><span class="wordmark-icon"><i class="fa-solid fa-code"></i></span> alex<span>.</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+    <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+      <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#learning">Learning</a><a href="#contact">Contact</a>
+      <a class="nav-resume" href="resume.txt" download><i class="fa-solid fa-download"></i> Resume</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero section-wrap" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> COMPUTER SCIENCE ENGINEERING STUDENT</p>
+        <h1>Building things<br>for a <span>smarter cloud.</span></h1>
+        <p class="hero-description">I'm Alex, a curious engineering student exploring software development, AWS cloud infrastructure, and practical cybersecurity.</p>
+        <div class="hero-buttons"><a class="button button-primary" href="#projects">Explore my work <i class="fa-solid fa-arrow-right"></i></a><a class="button button-secondary" href="resume.txt" download><i class="fa-solid fa-file-arrow-down"></i> Download resume</a></div>
+        <div class="social-links" aria-label="Social profiles"><a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a><a href="https://www.linkedin.com/in/your-username/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a><a href="mailto:alex.morgan@example.com" aria-label="Email"><i class="fa-regular fa-envelope"></i></a></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-glow"></div><div class="hero-cloud"><i class="fa-solid fa-cloud"></i></div><div class="floating-card card-python"><i class="fa-brands fa-python"></i><span>Python</span></div><div class="floating-card card-aws"><i class="fa-brands fa-aws"></i><span>AWS Cloud</span></div><div class="floating-card card-shield"><i class="fa-solid fa-shield-halved"></i><span>Security</span></div><div class="code-chip">&lt;build / learn / repeat&gt;</div></div>
+      <a class="scroll-hint" href="#about"><span></span> Scroll to explore</a>
+    </section>
+
+    <section class="section-wrap content-section" id="about">
+      <div class="section-heading"><p class="eyebrow">01 — A LITTLE ABOUT ME</p><h2>Curious by design.<br><span>Focused on what matters.</span></h2></div>
+      <div class="about-grid"><p class="section-lead">I'm a Computer Science Engineering student who enjoys turning new ideas into useful, dependable projects. Lately, I've been building my foundations in Python, cloud storage, and secure-by-default design.</p><div class="about-note"><span class="note-icon"><i class="fa-solid fa-compass"></i></span><div><strong>Currently exploring</strong><p>AWS fundamentals, secure storage patterns, and the details that make a great developer experience.</p></div></div></div>
+    </section>
+
+    <section class="section-wrap content-section" id="skills">
+      <div class="section-heading"><p class="eyebrow">02 — MY TOOLKIT</p><h2>Skills in progress.<br><span>Foundations that scale.</span></h2></div>
+      <div class="skill-grid">
+        <article class="skill-card"><span class="skill-icon blue"><i class="fa-solid fa-code"></i></span><h3>Programming</h3><p>Python · JavaScript · HTML · CSS</p></article>
+        <article class="skill-card"><span class="skill-icon orange"><i class="fa-brands fa-aws"></i></span><h3>Cloud &amp; DevOps</h3><p>AWS S3 · IAM basics · AWS CLI · Flask</p></article>
+        <article class="skill-card"><span class="skill-icon mint"><i class="fa-solid fa-shield-halved"></i></span><h3>Security</h3><p>Least privilege · access control · web security foundations</p></article>
+        <article class="skill-card"><span class="skill-icon violet"><i class="fa-solid fa-screwdriver-wrench"></i></span><h3>Tools</h3><p>Git · VS Code · Linux fundamentals · Boto3</p></article>
+      </div>
+    </section>
+
+    <section class="section-wrap content-section" id="projects">
+      <div class="section-heading"><p class="eyebrow">03 — SELECTED WORK</p><h2>Learning by<br><span>making it real.</span></h2></div>
+      <article class="project-card">
+        <div class="project-art"><div class="project-cloud"><i class="fa-solid fa-cloud-arrow-up"></i></div><span class="project-art-label">OBJECT STORAGE · STATIC WEB</span><div class="project-art-lines"><span></span><span></span><span></span></div></div>
+        <div class="project-info"><div class="project-type"><span>FEATURED PROJECT</span><span>01 / 01</span></div><h3>Amazon S3 Cloud Storage &amp; Static Website Deployment</h3><p>A beginner-friendly S3 learning application for managing buckets and objects, understanding permissions and storage classes, and deploying a static portfolio website.</p><div class="project-tags"><span>Python</span><span>Flask</span><span>Boto3</span><span>Amazon S3</span><span>JavaScript</span></div><a class="project-link" href="mailto:alex.morgan@example.com?subject=Amazon%20S3%20project">Ask me about this project <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+      </article>
+    </section>
+
+    <section class="section-wrap content-section learning-section" id="learning">
+      <div class="section-heading"><p class="eyebrow">04 — ALWAYS LEARNING</p><h2>Building good habits<br><span>alongside new skills.</span></h2></div>
+      <div class="learning-grid">
+        <article class="learning-card"><span class="learning-icon"><i class="fa-solid fa-cloud"></i></span><div><p class="eyebrow">AWS CLOUD LEARNING</p><h3>Cloud, with care.</h3><p>Exploring S3 buckets and objects, AWS IAM, storage classes, secure access patterns, and static website deployment.</p><div class="learning-progress"><span><i></i></span><small>Learning fundamentals</small></div></div></article>
+        <article class="learning-card"><span class="learning-icon security"><i class="fa-solid fa-user-shield"></i></span><div><p class="eyebrow">CYBERSECURITY LEARNING</p><h3>Secure by default.</h3><p>Studying least privilege, credential hygiene, public-access risks, input validation, and practical web security basics.</p><div class="learning-progress security-progress"><span><i></i></span><small>Building core knowledge</small></div></div></article>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact"><div class="section-wrap contact-inner"><div><p class="eyebrow">05 — SAY HELLO</p><h2>Let's build something<br><span>worth sharing.</span></h2><p>I'm open to learning opportunities, project conversations, and connecting with people who enjoy building thoughtful technology.</p><a class="button button-primary" href="mailto:alex.morgan@example.com">Get in touch <i class="fa-solid fa-arrow-right"></i></a></div><div class="contact-links"><a href="mailto:alex.morgan@example.com"><i class="fa-regular fa-envelope"></i><span><small>EMAIL</small>alex.morgan@example.com</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i><span><small>GITHUB</small>github.com/your-username</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="https://www.linkedin.com/in/your-username/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin-in"></i><span><small>LINKEDIN</small>linkedin.com/in/your-username</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a><a href="resume.txt" download><i class="fa-regular fa-file-lines"></i><span><small>RESUME</small>Download my resume</span><i class="fa-solid fa-download"></i></a></div></div></section>
+  </main>
+  <footer class="site-footer"><a class="wordmark" href="#home"><span class="wordmark-icon"><i class="fa-solid fa-code"></i></span> alex<span>.</span></a><p>Designed to learn. Built to grow.</p><span>© <span id="year"></span> Alex Morgan · Portfolio starter template</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block title %}Portfolio Preview · CloudDock{% endblock %}
+{% block breadcrumb %}Portfolio Preview{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STATIC WEBSITE PREVIEW</p><h1>Portfolio website</h1><p class="page-subtitle">This is the learning-project portfolio preview. The deployable static version is in the <code>portfolio</code> folder.</p></div><a class="button button-primary" href="{{ url_for('portfolio_deployment_page') }}"><i class="fa-solid fa-rocket"></i>Deployment guide</a></div>
+<div class="portfolio-preview">
+  <div class="portfolio-preview-hero"><span class="portfolio-kicker">COMPUTER SCIENCE ENGINEERING STUDENT</span><h2>Hello, I'm <span>Alex Morgan.</span></h2><p>I'm learning to build reliable software and secure cloud infrastructure. This portfolio template is ready for your own details.</p><div class="hero-actions"><a class="button button-primary" href="#preview-project">Explore my work</a><a class="button button-outline" href="mailto:alex.morgan@example.com">Contact me</a></div></div>
+  <div class="portfolio-preview-content"><div><p class="eyebrow">ABOUT & SKILLS</p><h3>Curious by design. Built for the cloud.</h3><p>Replace this sample profile, skills, projects, and contact links in <code>portfolio/index.html</code>. The standalone site has no backend dependencies.</p><div class="skill-chips"><span>Python</span><span>AWS S3</span><span>Flask</span><span>Cybersecurity</span><span>JavaScript</span></div></div><div class="preview-project" id="preview-project"><span><i class="fa-solid fa-cloud"></i> CLOUD PROJECT</span><h3>Amazon S3 Cloud Storage &amp; Static Website Deployment</h3><p>A hands-on project connecting S3 object operations, access control, and static website hosting.</p><a href="{{ url_for('portfolio_deployment_page') }}" class="text-link">Read deployment guide <i class="fa-solid fa-arrow-right"></i></a></div></div>
+</div>
+<div class="notice notice-info"><i class="fa-solid fa-circle-info"></i><div><strong>Deploy the static portfolio</strong><p>See how to upload the separate files in <code>portfolio/</code> and configure S3 website hosting.</p><a href="{{ url_for('portfolio_deployment_page') }}">Open deployment instructions</a></div></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+{% block title %}Storage Classes · CloudDock{% endblock %}
+{% block breadcrumb %}Storage Classes{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">S3 STORAGE OPTIONS</p><h1>Storage Classes</h1><p class="page-subtitle">Choose an access pattern that balances availability, retrieval latency, and cost.</p></div></div>
+<div class="notice notice-warning"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>Storage class is a billing choice</strong><p>Changing a class is not necessarily free. Retrieval, request, transition, minimum-duration, and early-deletion charges may apply. Check current AWS pricing for your region.</p></div></div>
+<div class="storage-grid">{% for item in storage_classes %}<article class="panel storage-card"><div class="storage-card-top"><span class="storage-symbol"><i class="fa-solid {% if loop.index == 1 %}fa-bolt{% elif loop.index < 4 %}fa-chart-line{% else %}fa-snowflake{% endif %}"></i></span><span class="class-tag">{{ item.value }}</span></div><h2>{{ item.name }}</h2><p class="storage-use">{{ item.use }}</p><dl><div><dt>Availability</dt><dd>{{ item.availability }}</dd></div><div><dt>Retrieval</dt><dd>{{ item.retrieval }}</dd></div><div><dt>Minimum duration</dt><dd>{{ item.minimum }}</dd></div><div><dt>Cost notes</dt><dd>{{ item.cost }}</dd></div></dl></article>{% endfor %}</div>
+<section class="learning-banner"><span class="learning-icon"><i class="fa-solid fa-lightbulb"></i></span><div><strong>Try a class when uploading</strong><p>The File Manager sends the selected valid S3 storage class with each new object.</p></div><a href="{{ url_for('objects_page') }}" class="text-link">Open File Manager <i class="fa-solid fa-arrow-right"></i></a></section>
+{% endblock %}

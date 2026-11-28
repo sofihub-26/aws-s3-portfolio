@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block title %}Portfolio Deployment · CloudDock{% endblock %}
+{% block breadcrumb %}Portfolio Deployment{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STATIC HOSTING WORKSHOP</p><h1>Deploy your portfolio</h1><p class="page-subtitle">Publish the standalone HTML portfolio using Amazon S3 static website hosting.</p></div><span class="safe-badge"><i class="fa-solid fa-shield-halved"></i> No public access changes</span></div>
+<div class="notice notice-warning"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>S3 website endpoints use HTTP</strong><p>Static website hosting does not provide HTTPS. For HTTPS, put CloudFront in front of an S3 origin and configure a certificate. This project will not make your bucket public.</p></div></div>
+<section class="panel deployment-steps"><div class="panel-heading"><div><h2>Manual setup in AWS</h2><p>Use a dedicated bucket for the public site; do not use a bucket containing private files.</p></div></div><ol class="step-list">
+  <li><span>1</span><div><strong>Create a bucket</strong><p>Use S3 Buckets to create a globally unique name in your chosen region. Keep Block Public Access enabled unless you have deliberately reviewed the publication requirements.</p></div></li>
+  <li><span>2</span><div><strong>Upload the portfolio files</strong><p>Upload the contents of the local <code>portfolio/</code> folder to the bucket root. The AWS CLI script below syncs these files.</p></div></li>
+  <li><span>3</span><div><strong>Enable static website hosting</strong><p>In the bucket's <em>Properties → Static website hosting</em>, enable hosting and set the index document to <code>index.html</code>.</p></div></li>
+  <li><span>4</span><div><strong>Configure the error document</strong><p>Set the error document to <code>error.html</code>, which is included with the static portfolio.</p></div></li>
+  <li><span>5</span><div><strong>Choose access intentionally</strong><p>Public website delivery generally needs a deliberate public-read design, which conflicts with effective Block Public Access controls. Review account, organization, and bucket guardrails and follow your organization's policy. Do not disable protections casually. An alternative is CloudFront with Origin Access Control, which can keep the S3 bucket private.</p></div></li>
+  <li><span>6</span><div><strong>Open the website endpoint</strong><p>After hosting and access are configured, use the website endpoint AWS shows in the bucket properties. Website endpoints are HTTP-only.</p></div></li>
+</ol></section>
+<section class="panel script-panel"><div class="panel-heading"><div><h2>Windows AWS CLI deployment script</h2><p>Run the complete <code>deploy-portfolio.ps1</code> script from the project root. It prompts for the bucket and region, uploads every portfolio file with an explicit content type, and configures the index/error documents. It does not change public access.</p></div><span class="panel-icon"><i class="fa-brands fa-windows"></i></span></div>
+<pre class="code-block"><code>.\deploy-portfolio.ps1</code></pre>
+<p class="form-hint">The script requires AWS CLI v2 and an existing bucket. It sets HTML, CSS, JavaScript, and text MIME types and uses application/octet-stream for other extensions. Review and add mappings if you add file types.</p>
+</section>
+<section class="panel"><div class="panel-heading"><div><h2>What is included?</h2><p>A portable static site with no AWS credentials or server-side code.</p></div></div><div class="file-tree"><div><i class="fa-regular fa-folder-open"></i> portfolio/</div><span>├── index.html <small>main portfolio page</small></span><span>├── error.html <small>website error page</small></span><span>├── styles.css <small>responsive styles</small></span><span>├── script.js <small>mobile navigation &amp; interactions</small></span><span>└── resume.txt <small>replace with your own resume</small></span></div></section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% block title %}Request Error · CloudDock{% endblock %}
+{% block breadcrumb %}Error{% endblock %}
+{% block content %}
+<section class="error-card panel"><span class="error-mark"><i class="fa-solid fa-triangle-exclamation"></i></span><p class="eyebrow">REQUEST COULD NOT BE COMPLETED</p><h1>Something needs attention</h1><p>{{ message }}</p><div class="hero-actions"><a class="button button-primary" href="{{ url_for('dashboard') }}">Back to overview</a><a class="button button-outline" href="{{ url_for('configuration_page') }}">AWS configuration</a></div></section>
+{% endblock %}

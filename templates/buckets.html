@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}S3 Buckets · CloudDock{% endblock %}
+{% block breadcrumb %}S3 Buckets{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">RESOURCE MANAGEMENT</p><h1>S3 Buckets</h1><p class="page-subtitle">Create, inspect, and select buckets in your AWS account.</p></div></div>
+<div class="notice notice-info"><i class="fa-solid fa-circle-info"></i><div><strong>Bucket names are globally unique</strong><p>Names are unique across all accounts in an AWS partition. Creating a bucket never enables public access.</p></div></div>
+{% if bucket_error %}<div class="notice notice-error"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>Unable to load bucket information</strong><p>{{ bucket_error }}</p><a href="{{ url_for('configuration_page') }}">Check configuration</a></div></div>{% endif %}
+<div class="content-grid two-column">
+  <section class="panel form-panel"><div class="panel-heading"><div><h2>Create a bucket</h2><p>Choose an AWS region and a valid unique name.</p></div><span class="panel-icon"><i class="fa-solid fa-plus"></i></span></div>
+    <form method="post" action="{{ url_for('create_bucket') }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="bucket_name">Bucket name</label><input id="bucket_name" name="bucket_name" type="text" minlength="3" maxlength="63" pattern="[a-z0-9][a-z0-9.-]*[a-z0-9]" placeholder="my-unique-storage-bucket" required>
+      <small>3–63 lowercase letters, numbers, periods, and hyphens. No IP-address format or reserved prefixes/suffixes.</small>
+      <label for="region">AWS region</label><select id="region" name="region" required>{% for region in regions %}<option value="{{ region }}" {% if region == aws_region %}selected{% endif %}>{{ region }}</option>{% endfor %}</select>
+      <button class="button button-primary" type="submit"><i class="fa-solid fa-bucket"></i>Create bucket</button>
+    </form>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>Existing buckets</h2><p>{% if buckets %}{{ buckets|length }} bucket(s) available to this identity{% else %}Account bucket listing{% endif %}</p></div><span class="panel-icon"><i class="fa-solid fa-boxes-stacked"></i></span></div>
+    {% if buckets %}<div class="table-wrap"><table><thead><tr><th>Bucket</th><th>Created</th><th>Action</th></tr></thead><tbody>{% for bucket in buckets %}<tr><td><div class="bucket-name"><i class="fa-solid fa-database"></i><span>{{ bucket.Name }}{% if selected_bucket == bucket.Name %}<small class="selected-tag">SELECTED</small>{% endif %}</span></div></td><td>{{ bucket.CreationDate.strftime("%Y-%m-%d %H:%M UTC") if bucket.CreationDate else "—" }}</td><td><div class="table-actions"><form method="post" action="{{ url_for('select_bucket') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="bucket_name" value="{{ bucket.Name }}"><button class="button button-small button-outline" type="submit">Select</button></form><form method="post" action="{{ url_for('delete_bucket') }}" data-confirm="Delete bucket {{ bucket.Name }}? It must have no objects, versions, or delete markers. This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="bucket_name" value="{{ bucket.Name }}"><button class="icon-button danger" type="submit" aria-label="Delete {{ bucket.Name }}"><i class="fa-regular fa-trash-can"></i></button></form></div></td></tr>{% endfor %}</tbody></table></div>{% elif not bucket_error %}<div class="empty-state"><i class="fa-solid fa-box-open"></i><strong>No buckets found</strong><span>Create your first bucket above, or check that your IAM identity can list buckets.</span></div>{% endif %}
+  </section>
+</div>
+<p class="footnote"><i class="fa-solid fa-triangle-exclamation"></i> Deleting an empty bucket is permanent. AWS may take time before a deleted name becomes available again.</p>
+{% endblock %}
